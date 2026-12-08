@@ -2,7 +2,19 @@
 
 LimitRing 把 AI 订阅的剩余额度放进 Mac 菜单栏。双环分别显示短周期和长周期的额度，展开可以看到各服务的重置时间。iPhone 客户端和 WidgetKit 小组件可以显示已同步的额度快照。
 
-[官网下载与演示截图](https://guozhiyanji.cn/limitring/) · [隐私政策](https://guozhiyanji.cn/limitring/privacy)
+[下载 macOS 开源版](https://github.com/waohqc/LimitRing-Client/releases/latest) · [官网](https://guozhiyanji.cn/limitring/) · [隐私政策](https://guozhiyanji.cn/limitring/privacy)
+
+## 界面预览
+
+Mac 菜单栏可以用双环或进度条显示剩余额度。下图使用同一组演示数据，方便对照两种样式。
+
+| 双环与百分比 | 进度条与百分比 |
+| --- | --- |
+| ![双环样式显示 Claude、Codex 和 Gemini 的剩余额度](docs/screenshots/menu-rings.png) | ![相同额度切换为进度条样式](docs/screenshots/menu-bars.png) |
+
+打开「演示模式」可以查看每个服务的额度窗口、重置时间和 Token 用量。点击截图可查看原图。
+
+<a href="docs/screenshots/quota-window.png"><img src="docs/screenshots/quota-window.png" width="640" alt="LimitRing 演示窗口，展示 Claude 和 Codex 的 5 小时及每周额度"></a>
 
 ## 从源码运行
 
@@ -34,7 +46,7 @@ Mac 支持 Claude Code、Codex、Gemini CLI、Grok CLI、Antigravity 和手动�
 
 官方应用继续使用「通过 Apple 登录」同步设备。Apple 登录的客户端流程位于 `Shared/WebAppleSignIn.swift`，服务端负责验证身份、建立会话和校验订阅。查看 Mac 本地额度或使用演示模式无需登录 LimitRing。
 
-自行签名和分发时，请为主应用和小组件配置自己的开发团队、Bundle ID、App Group 及钥匙串访问组，并同步更新 `project.yml`、授权文件和 `Shared/SyncStore.swift`。要接入自己的账户服务，还需配置 Apple Services ID、回调地址和后端地址。官方安装包由合肥飞思凡特科技有限公司签名，通过官网下载。
+自行签名和分发时，请为主应用和小组件配置自己的开发团队、Bundle ID、App Group 及钥匙串访问组，并同步更新 `project.yml`、授权文件和 `Shared/SyncStore.swift`。要接入自己的账户服务，还需配置 Apple Services ID、回调地址和后端地址。官方安装包由合肥飞思凡特科技有限公司签名，可在官网或本仓库的 Releases 下载。
 
 ## 源码与许可
 
