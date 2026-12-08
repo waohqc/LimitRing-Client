@@ -1,0 +1,43 @@
+# LimitRing
+
+LimitRing 把 AI 订阅的剩余额度放进 Mac 菜单栏。双环分别显示短周期和长周期的额度，展开可以看到各服务的重置时间。iPhone 客户端和 WidgetKit 小组件可以显示已同步的额度快照。
+
+[官网下载与演示截图](https://guozhiyanji.cn/limitring/) · [隐私政策](https://guozhiyanji.cn/limitring/privacy)
+
+## 从源码运行
+
+Mac 客户端支持 macOS 15 及以上，iPhone 客户端支持 iOS 17 及以上。使用包含 Swift 6 工具链的 Xcode 打开仓库中的工程。
+
+```sh
+open LimitRing.xcodeproj
+```
+
+| Xcode Scheme | 用途 |
+| --- | --- |
+| `LimitRingDirect` | Mac 直装版与桌面小组件 |
+| `LimitRing` | 沙盒化的 Mac App Store 客户端与桌面小组件 |
+| `LimitRingMobile` | iPhone 客户端与小组件，可用 iOS 模拟器运行 |
+
+在 Mac 的菜单栏面板点击「演示模式」即可用示例数据查看额度界面。也可以在仓库根目录运行单元测试，或跳过签名检查 Mac 直装版能否编译。
+
+```sh
+swift test
+xcodebuild -project LimitRing.xcodeproj -scheme LimitRingDirect \
+  -configuration Debug -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build
+```
+
+工程配置源文件是 `project.yml`。修改 target 或文件清单后，可用 XcodeGen 的 `xcodegen generate` 重新生成工程。
+
+## 额度与登录
+
+Mac 支持 Claude Code、Codex、Gemini CLI、Grok CLI、Antigravity 和手动条目。Claude 自动接入使用 Claude Code 登录信息。Gemini CLI 的访问令牌过期时，请先在 CLI 中刷新登录。各提供商返回的额度窗口可能不同。
+
+官方应用继续使用「通过 Apple 登录」同步设备。Apple 登录的客户端流程位于 `Shared/WebAppleSignIn.swift`，服务端负责验证身份、建立会话和校验订阅。查看 Mac 本地额度或使用演示模式无需登录 LimitRing。
+
+自行签名和分发时，请为主应用和小组件配置自己的开发团队、Bundle ID、App Group 及钥匙串访问组，并同步更新 `project.yml`、授权文件和 `Shared/SyncStore.swift`。要接入自己的账户服务，还需配置 Apple Services ID、回调地址和后端地址。官方安装包由合肥飞思凡特科技有限公司签名，通过官网下载。
+
+## 源码与许可
+
+`Sources/LimitRing` 包含 Mac 客户端，`iOS` 包含 iPhone 客户端，`Shared` 和 `Widget` 包含共享模型、账户接口及小组件。这个公开仓库从 macOS 直装版 1.0.4 整理而来。
+
+LimitRing 原创客户端代码采用 [MIT 许可证](LICENSE)。LimitRing 品牌和各服务商的名称、商标及标识归各自权利人所有。接口调研参考了 [CodexBar](https://github.com/steipete/CodexBar)，Antigravity 标识来自其[官方网站](https://antigravity.google/)。

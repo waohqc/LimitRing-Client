@@ -1,0 +1,206 @@
+name: LimitRing
+options:
+  bundleIdPrefix: com.feisifante
+  developmentLanguage: en   # 没有对应语言时回退英文；文案源语言是简体中文（Shared/Localizable.xcstrings）
+  deploymentTarget:
+    macOS: "15.0"
+    iOS: "17.0"
+settings:
+  base:
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: 1.0.3
+    CURRENT_PROJECT_VERSION: 10003002
+    SWIFT_VERSION: "5.0"
+    INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+
+# 目录：
+#   Shared/          Mac、iOS、两端小组件共用（数据模型、账户与缓存、配色、圆环、小组件界面、官方 Logo）
+#   Widget/          小组件扩展（iOS 与 Mac 共用一份代码）
+#   Sources/         Mac 菜单栏 App（读取本机凭据、菜单栏、设置）
+#   iOS/             iPhone App
+targetTemplates:
+  MacApp:
+    type: application
+    platform: macOS
+    info:
+      path: Resources/Mac-Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    sources:
+      - path: Sources/LimitRing
+        excludes: ["Shared"]   # SwiftPM 用的符号链接，Xcode 直接引用下面的 Shared/ 文件
+      - Resources/Assets.xcassets
+      - Shared/SyncModels.swift
+      - Shared/SyncStore.swift
+      - Shared/QuotaStyle.swift
+      - Shared/RingViews.swift
+      - Shared/WebAppleSignIn.swift
+      - Shared/StoreProducts.swift
+      - Shared/ProviderLogos.xcassets
+      - Shared/Localizable.xcstrings
+    settings:
+      base:
+        ENABLE_HARDENED_RUNTIME: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_CFBundleDisplayName: LimitRing
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+        INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 Hefei Feisifante Technology Co., Ltd"
+        PRODUCT_NAME: LimitRing
+  MacWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - Widget
+      - path: Shared
+        excludes: ["WebAppleSignIn.swift"]   # 扩展里不能弹登录窗口
+    info:
+      path: Widget/Mac-Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDisplayName: LimitRing
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widget/Mac.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups: ["2XT3Q77876.com.feisifante.limitring"]
+    settings:
+      base:
+        ENABLE_HARDENED_RUNTIME: YES
+        SKIP_INSTALL: YES
+
+targets:
+  # Mac App Store 版（沙盒）
+  LimitRing:
+    templates: [MacApp]
+    dependencies:
+      - target: LimitRingMacWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.feisifante.limitring
+        MARKETING_VERSION: 1.0.1
+        CURRENT_PROJECT_VERSION: 10003004
+        CODE_SIGN_ENTITLEMENTS: Resources/LimitRing.entitlements
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APPSTORE"
+  LimitRingMacWidget:
+    templates: [MacWidget]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.feisifante.limitring.widget
+        MARKETING_VERSION: 1.0.1
+        CURRENT_PROJECT_VERSION: 10003004
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APPSTORE"
+        PRODUCT_NAME: LimitRingMacWidget
+
+  # Mac 直接下载版（Developer ID）
+  LimitRingDirect:
+    templates: [MacApp]
+    dependencies:
+      - target: LimitRingDirectWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.feisifante.limitring.direct
+        MARKETING_VERSION: 1.0.4
+        CURRENT_PROJECT_VERSION: 10004001
+        CODE_SIGN_ENTITLEMENTS: Resources/LimitRingDirect.entitlements
+  LimitRingDirectWidget:
+    templates: [MacWidget]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.feisifante.limitring.direct.widget
+        MARKETING_VERSION: 1.0.4
+        CURRENT_PROJECT_VERSION: 10004001
+        PRODUCT_NAME: LimitRingDirectWidget
+
+  # iPhone
+  LimitRingMobile:
+    type: application
+    platform: iOS
+    sources:
+      - iOS/LimitRingMobile
+      - Shared
+    dependencies:
+      - target: LimitRingWidget
+    info:
+      path: iOS/LimitRingMobile/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDisplayName: LimitRing
+        ITSAppUsesNonExemptEncryption: false   # 只用系统 HTTPS，免出口合规文稿；省去每次上传后手动回答
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    entitlements:
+      path: iOS/LimitRingMobile/LimitRingMobile.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.feisifante.limitring]
+        com.apple.developer.applesignin: [Default]
+        keychain-access-groups: ["$(AppIdentifierPrefix)com.feisifante.limitring.shared"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.feisifante.limitring   # 和 Mac App Store 版同一个 App（通用购买）
+        PRODUCT_NAME: LimitRing
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  LimitRingWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - path: Shared
+        excludes: ["WebAppleSignIn.swift"]
+    info:
+      path: iOS/LimitRingWidget/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDisplayName: LimitRing
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    entitlements:
+      path: iOS/LimitRingWidget/LimitRingWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.feisifante.limitring]
+        keychain-access-groups: ["$(AppIdentifierPrefix)com.feisifante.limitring.shared"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.feisifante.limitring.widget
+        PRODUCT_NAME: LimitRingWidget
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+
+schemes:
+  LimitRing:
+    build:
+      targets:
+        LimitRing: all
+        LimitRingMacWidget: all
+    run:
+      config: Debug
+      storeKitConfiguration: iOS/LimitRing.storekit
+  LimitRingDirect:
+    build:
+      targets:
+        LimitRingDirect: all
+        LimitRingDirectWidget: all
+  LimitRingMobile:
+    build:
+      targets:
+        LimitRingMobile: all
+        LimitRingWidget: all
+    run:
+      config: Debug
+      storeKitConfiguration: iOS/LimitRing.storekit

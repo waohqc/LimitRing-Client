@@ -1,0 +1,23 @@
+# Build products
+build/
+.build/
+.build-store/
+.build-antigravity/
+DerivedData/
+*.dmg
+
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+
+# macOS
+.DS_Store
+
+# Local identities and exported signing assets
+.env
+.env.*
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile
+*.xcarchive
