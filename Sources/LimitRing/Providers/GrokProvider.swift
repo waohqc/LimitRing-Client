@@ -16,6 +16,9 @@ enum GrokProvider {
             } else {
                 snap.source = String(localized: "自动 · Grok CLI 凭据")
                 let auth = try loadAuth()
+                if let expiry = auth.expiry, expiry < Date() {
+                    throw ProviderError(String(localized: "Grok CLI 登录已过期，请运行 grok 重新登录"))
+                }
                 token = auth.token
                 snap.account = auth.email
             }
@@ -34,7 +37,9 @@ enum GrokProvider {
         return snap
     }
 
-    private static func loadAuth() throws -> (token: String, email: String?) {
+    static var hasLocalCredentials: Bool { (try? loadAuth()) != nil }
+
+    private static func loadAuth() throws -> (token: String, email: String?, expiry: Date?) {
         let home = ProcessInfo.processInfo.environment["GROK_HOME"].map { URL(fileURLWithPath: $0) }
             ?? FileManager.default.home.appendingPathComponent(".grok")
         guard let data = try? Data(contentsOf: home.appendingPathComponent("auth.json")),
@@ -50,10 +55,7 @@ enum GrokProvider {
         guard let (_, entry) = entries.first(where: { $0.0.hasPrefix("https://auth.x.ai::") }) ?? entries.first else {
             throw ProviderError(String(localized: "auth.json 中没有可用的令牌"))
         }
-        if let exp = Dates.parse(entry["expires_at"]), exp < Date() {
-            throw ProviderError(String(localized: "Grok CLI 登录已过期，请运行 grok 重新登录"))
-        }
-        return (JSON.string(entry["key"])!, JSON.string(entry["email"]))
+        return (JSON.string(entry["key"])!, JSON.string(entry["email"]), Dates.parse(entry["expires_at"]))
     }
 
     private static func apply(_ json: Any, to snap: inout ProviderSnapshot) throws {

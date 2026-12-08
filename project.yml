@@ -109,16 +109,16 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.feisifante.limitring.direct
-        MARKETING_VERSION: 1.0.4
-        CURRENT_PROJECT_VERSION: 10004001
+        MARKETING_VERSION: 1.0.5
+        CURRENT_PROJECT_VERSION: 10005001
         CODE_SIGN_ENTITLEMENTS: Resources/LimitRingDirect.entitlements
   LimitRingDirectWidget:
     templates: [MacWidget]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.feisifante.limitring.direct.widget
-        MARKETING_VERSION: 1.0.4
-        CURRENT_PROJECT_VERSION: 10004001
+        MARKETING_VERSION: 1.0.5
+        CURRENT_PROJECT_VERSION: 10005001
         PRODUCT_NAME: LimitRingDirectWidget
 
   # iPhone

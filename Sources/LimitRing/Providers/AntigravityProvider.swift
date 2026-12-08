@@ -47,6 +47,8 @@ enum AntigravityProvider {
         return snapshot
     }
 
+    static var hasLocalConnection: Bool { (try? discover()) != nil }
+
     private static func discover() throws -> [Connection] {
         let home = ProcessInfo.processInfo.environment["GEMINI_CLI_HOME"]
             .flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }

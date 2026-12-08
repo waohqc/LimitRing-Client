@@ -129,20 +129,47 @@ struct TokenBucket: Codable, Hashable {
     static func += (a: inout TokenBucket, b: TokenBucket) { a = a + b }
 }
 
-struct TokenStats: Hashable {
-    var fiveHour = TokenBucket()
-    var today = TokenBucket()
-    var week = TokenBucket()
-    /// 近 7 天按模型拆分，按总量降序。
-    var weekByModel: [(model: String, tokens: TokenBucket)] = []
+enum TokenPeriod: CaseIterable {
+    case fiveHour, today, week
 
-    static func == (a: TokenStats, b: TokenStats) -> Bool {
-        a.fiveHour == b.fiveHour && a.today == b.today && a.week == b.week
-            && a.weekByModel.map(\.model) == b.weekByModel.map(\.model)
+    var title: String {
+        switch self {
+        case .fiveHour: String(localized: "5 小时")
+        case .today: String(localized: "今日")
+        case .week: String(localized: "近 7 天")
+        }
+    }
+}
+
+struct TokenPeriodUsage: Hashable {
+    var tokens = TokenBucket()
+    var byModel: [String: TokenBucket] = [:]
+
+    mutating func add(_ bucket: TokenBucket, model: String) {
+        tokens += bucket
+        byModel[model, default: TokenBucket()] += bucket
     }
 
-    func hash(into h: inout Hasher) {
-        h.combine(fiveHour); h.combine(today); h.combine(week)
+    var rankedModels: [(model: String, tokens: TokenBucket)] {
+        byModel.sorted {
+            $0.value.total == $1.value.total ? $0.key < $1.key : $0.value.total > $1.value.total
+        }.map { ($0.key, $0.value) }
+    }
+}
+
+struct TokenStats: Hashable {
+    var fiveHour = TokenPeriodUsage()
+    var today = TokenPeriodUsage()
+    var week = TokenPeriodUsage()
+
+    var isEmpty: Bool { fiveHour.tokens.isEmpty && today.tokens.isEmpty && week.tokens.isEmpty }
+
+    subscript(period: TokenPeriod) -> TokenPeriodUsage {
+        switch period {
+        case .fiveHour: fiveHour
+        case .today: today
+        case .week: week
+        }
     }
 }
 

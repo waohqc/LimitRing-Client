@@ -11,7 +11,7 @@ actor TokenScanner {
         var codexLimits: CodexLocalLimits?
     }
 
-    private struct Event {
+    struct Event {
         var date: Date
         var model: String
         var tokens: TokenBucket
@@ -34,7 +34,7 @@ actor TokenScanner {
 
     private let retention: TimeInterval = 8 * 86_400
 
-    func scan() -> Result {
+    func scan(providers: Set<ProviderKind> = [.claude, .codex]) -> Result {
         let now = Date()
         let cutoff = now.addingTimeInterval(-retention)
 
@@ -48,14 +48,14 @@ actor TokenScanner {
                           CodexProvider.codexHome.appendingPathComponent("archived_sessions")]
 
         var claudeEvents: [Event] = []
-        for url in jsonlFiles(in: claudeRoots, modifiedAfter: cutoff) {
+        for url in jsonlFiles(in: providers.contains(.claude) ? claudeRoots : [], modifiedAfter: cutoff) {
             update(url.path) { state, data in self.parseClaude(data, path: url.path, into: &state) }
             claudeEvents += files[url.path]?.events ?? []
         }
 
         var codexEvents: [Event] = []
         var latestLimits: (raw: [String: Any], date: Date)?
-        for url in jsonlFiles(in: codexRoots, modifiedAfter: cutoff) {
+        for url in jsonlFiles(in: providers.contains(.codex) ? codexRoots : [], modifiedAfter: cutoff) {
             update(url.path) { state, data in self.parseCodex(data, into: &state) }
             guard let state = files[url.path] else { continue }
             codexEvents += state.events
@@ -63,8 +63,8 @@ actor TokenScanner {
         }
 
         prune(before: cutoff)
-        return Result(claude: aggregate(claudeEvents, now: now),
-                      codex: aggregate(codexEvents, now: now),
+        return Result(claude: Self.aggregate(claudeEvents, now: now),
+                      codex: Self.aggregate(codexEvents, now: now),
                       codexLimits: latestLimits.map { CodexLocalLimits(raw: $0.raw, capturedAt: $0.date) })
     }
 
@@ -203,19 +203,16 @@ actor TokenScanner {
 
     // MARK: - 汇总
 
-    private func aggregate(_ events: [Event], now: Date) -> TokenStats {
+    static func aggregate(_ events: [Event], now: Date) -> TokenStats {
         let fiveHours = now.addingTimeInterval(-18_000)
         let today = Calendar.current.startOfDay(for: now)
         let week = now.addingTimeInterval(-7 * 86_400)
         var stats = TokenStats()
-        var byModel: [String: TokenBucket] = [:]
-        for e in events where e.date >= week {
-            stats.week += e.tokens
-            byModel[e.model, default: TokenBucket()] += e.tokens
-            if e.date >= today { stats.today += e.tokens }
-            if e.date >= fiveHours { stats.fiveHour += e.tokens }
+        for e in events where e.date >= week && e.date <= now {
+            stats.week.add(e.tokens, model: e.model)
+            if e.date >= today { stats.today.add(e.tokens, model: e.model) }
+            if e.date >= fiveHours { stats.fiveHour.add(e.tokens, model: e.model) }
         }
-        stats.weekByModel = byModel.map { ($0.key, $0.value) }.sorted { $0.tokens.total > $1.tokens.total }
         return stats
     }
 

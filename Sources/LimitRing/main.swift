@@ -82,8 +82,8 @@ enum Diagnostics {
             snap.extras.forEach { print("  · \($0)") }
             if let e = snap.error { print("  ! \(e)") }
             if let t = snap.tokens {
-                print("  tokens 5h=\(Format.tokens(t.fiveHour.total)) 今日=\(Format.tokens(t.today.total)) 7天=\(Format.tokens(t.week.total))")
-                for m in t.weekByModel.prefix(4) { print("    \(m.model): \(Format.tokens(m.tokens.total))") }
+                print("  tokens 5h=\(Format.tokens(t.fiveHour.tokens.total)) 今日=\(Format.tokens(t.today.tokens.total)) 7天=\(Format.tokens(t.week.tokens.total))")
+                for m in t.week.rankedModels.prefix(4) { print("    \(m.model): \(Format.tokens(m.tokens.total))") }
             }
         }
     }

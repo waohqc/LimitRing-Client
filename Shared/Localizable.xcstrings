@@ -1,54 +1,54 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "检查更新…": {
+    "检查更新": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Check for Updates…"
+            "value": "Check for Updates"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アップデートを確認…"
+            "value": "アップデートを確認"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "업데이트 확인…"
+            "value": "업데이트 확인"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar actualizaciones…"
+            "value": "Buscar actualizaciones"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechercher des mises à jour…"
+            "value": "Rechercher des mises à jour"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nach Updates suchen…"
+            "value": "Nach Updates suchen"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "檢查更新…"
+            "value": "檢查更新"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "检查更新…"
+            "value": "检查更新"
           }
         }
       }
@@ -8893,6 +8893,110 @@
         }
       }
     },
+    "展开明细": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show details"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細を表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세부 정보 펼치기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar detalles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les détails"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details einblenden"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展开明细"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展開明細"
+          }
+        }
+      }
+    },
+    "收起明细": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide details"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細を閉じる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세부 정보 접기"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar detalles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer les détails"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details ausblenden"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起明细"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收合明細"
+          }
+        }
+      }
+    },
     "按模型 / 类型展开": {
       "localizations": {
         "en": {
@@ -14765,6 +14869,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "跟随系统（单色）"
+          }
+        }
+      }
+    },
+    "输入 %@ · 输出 %@ · 缓存读 %@ · 缓存写 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Input %@ · output %@ · cache read %@ · cache write %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力 %@ · 出力 %@ · キャッシュ読取 %@ · キャッシュ書込 %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "입력 %@ · 출력 %@ · 캐시 읽기 %@ · 캐시 쓰기 %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada %@ · salida %@ · lectura de caché %@ · escritura de caché %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrée %@ · sortie %@ · lecture cache %@ · écriture cache %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingabe %@ · Ausgabe %@ · Cache gelesen %@ · Cache geschrieben %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入 %@ · 輸出 %@ · 快取讀 %@ · 快取寫 %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入 %@ · 输出 %@ · 缓存读 %@ · 缓存写 %@"
           }
         }
       }

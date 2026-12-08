@@ -251,12 +251,12 @@ final class SyncService: ObservableObject {
         // 以下是 iPhone 详情页用的可选字段，服务器原样保存。
         if !snap.source.isEmpty { out["source"] = String(snap.source.prefix(100)) }
         if !snap.extras.isEmpty { out["extras"] = snap.extras.prefix(5).map { String($0.prefix(200)) } }
-        if let t = snap.tokens, !t.week.isEmpty {
+        if let t = snap.tokens, !t.isEmpty {
             out["tokens"] = [
-                "fiveHour": bucket(t.fiveHour),
-                "today": bucket(t.today),
-                "week": bucket(t.week),
-                "weekByModel": t.weekByModel.prefix(6).map { ["model": String($0.model.prefix(60)), "tokens": bucket($0.tokens)] },
+                "fiveHour": bucket(t.fiveHour.tokens),
+                "today": bucket(t.today.tokens),
+                "week": bucket(t.week.tokens),
+                "weekByModel": t.week.rankedModels.prefix(6).map { ["model": String($0.model.prefix(60)), "tokens": bucket($0.tokens)] },
             ]
         }
         return out

@@ -57,6 +57,8 @@ enum GeminiProvider {
             ?? FileManager.default.home.appendingPathComponent(".gemini")
     }
 
+    static var hasLocalCredentials: Bool { (try? loadCreds()) != nil }
+
     private static func loadCreds() throws -> Creds {
         guard let data = try? Data(contentsOf: geminiHome.appendingPathComponent("oauth_creds.json")),
               let d = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],

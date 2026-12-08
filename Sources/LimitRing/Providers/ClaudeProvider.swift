@@ -61,34 +61,47 @@ enum ClaudeProvider {
 
     // MARK: - 凭据
 
+    private static var credentialsURL: URL {
+        let configDir = ProcessInfo.processInfo.environment["CLAUDE_CONFIG_DIR"]
+            .map { URL(fileURLWithPath: $0) } ?? FileManager.default.home.appendingPathComponent(".claude")
+        return configDir.appendingPathComponent(".credentials.json")
+    }
+
+    static var hasLocalCredentials: Bool {
+        if let data = try? Data(contentsOf: credentialsURL) { return (try? decodeCredentials(data)) != nil }
+        #if APPSTORE
+        return false
+        #else
+        return Keychain.contains(service: "Claude Code-credentials")
+        #endif
+    }
+
     @MainActor
     private static func loadCredentials() throws -> Credentials {
         if let cached, (cached.expiresAt ?? .distantFuture) > Date() { return cached }
-
-        let configDir = ProcessInfo.processInfo.environment["CLAUDE_CONFIG_DIR"]
-            .map { URL(fileURLWithPath: $0) } ?? FileManager.default.home.appendingPathComponent(".claude")
-        let fileURL = configDir.appendingPathComponent(".credentials.json")
-
         #if APPSTORE
-        let data = try? Data(contentsOf: fileURL) // 沙盒内无法读取其他应用的钥匙串项
+        let data = try? Data(contentsOf: credentialsURL) // 沙盒内无法读取其他应用的钥匙串项
         #else
-        let data = (try? Data(contentsOf: fileURL)) ?? Keychain.read(service: "Claude Code-credentials")
+        let data = (try? Data(contentsOf: credentialsURL)) ?? Keychain.read(service: "Claude Code-credentials")
         #endif
         guard let data else {
             throw ProviderError(String(localized: "没有找到 Claude Code 登录凭据（请先用 claude 登录，或在钥匙串授权弹窗中选择“始终允许”）"))
         }
+        let creds = try decodeCredentials(data)
+        cached = creds
+        return creds
+    }
+
+    private static func decodeCredentials(_ data: Data) throws -> Credentials {
         guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let oauth = JSON.dict(root["claudeAiOauth"]),
               let token = JSON.string(oauth["accessToken"])
         else {
             throw ProviderError(String(localized: "Claude Code 凭据格式无法识别"))
         }
-        let creds = Credentials(accessToken: token,
-                                expiresAt: Dates.parse(oauth["expiresAt"]),
-                                subscriptionType: JSON.string(oauth["subscriptionType"]),
-                                rateLimitTier: JSON.string(oauth["rateLimitTier"]))
-        cached = creds
-        return creds
+        return Credentials(accessToken: token, expiresAt: Dates.parse(oauth["expiresAt"]),
+                           subscriptionType: JSON.string(oauth["subscriptionType"]),
+                           rateLimitTier: JSON.string(oauth["rateLimitTier"]))
     }
 
     private static func planName(_ c: Credentials) -> String? {

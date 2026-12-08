@@ -17,6 +17,7 @@ final class UsageStore: ObservableObject {
 
     private let settings = AppSettings.shared
     private var timer: Timer?
+    private var refreshRequested = false
     private var bag = Set<AnyCancellable>()
     private var lastResult: [String: ProviderSnapshot] = [:]
 
@@ -95,12 +96,17 @@ final class UsageStore: ObservableObject {
 
     /// 弹出面板时调用：数据超过 1 分钟才重新拉取。
     func refreshIfStale() {
+        guard !isRefreshing else { return }
         if let last = lastRefresh, Date().timeIntervalSince(last) < 60 { return }
         Task { await refresh() }
     }
 
     func refresh() async {
-        guard !isRefreshing else { return }
+        // A folder grant or provider change during a fetch needs a fresh discovery pass.
+        guard !isRefreshing else {
+            refreshRequested = true
+            return
+        }
         #if DEBUG
         if Self.isDemo {
             lastResult = Self.demoResults()
@@ -110,7 +116,13 @@ final class UsageStore: ObservableObject {
         }
         #endif
         isRefreshing = true
-        defer { isRefreshing = false }
+        defer {
+            isRefreshing = false
+            if refreshRequested {
+                refreshRequested = false
+                Task { await refresh() }
+            }
+        }
 
         var results = await Self.fetchAll(settings: settings)
 
@@ -135,10 +147,20 @@ final class UsageStore: ObservableObject {
     /// 拉取所有未关闭的服务商（含本地 Token 统计）；skip 用于诊断模式跳过个别服务。
     static func fetchAll(settings s: AppSettings, skip: Set<ProviderKind> = []) async -> [String: ProviderSnapshot] {
         guard !RegionPolicy.macManualOnly else { return [:] }
-        _ = HomeAccess.shared
-        let scan = await TokenScanner.shared.scan()
-        var results: [String: ProviderSnapshot] = [:]
+        let hasHomeAccess = HomeAccess.shared.isGranted
+        s.detectProviders { kind in
+            guard hasHomeAccess, !skip.contains(kind) else { return false }
+            switch kind {
+            case .claude: return ClaudeProvider.hasLocalCredentials
+            case .codex: return CodexProvider.hasLocalCredentials
+            case .gemini: return GeminiProvider.hasLocalCredentials
+            case .grok: return GrokProvider.hasLocalCredentials
+            case .antigravity: return AntigravityProvider.hasLocalConnection
+            }
+        }
         let on = Set(ProviderKind.allCases.filter { s.config($0).mode != .off && !skip.contains($0) })
+        let scan = await TokenScanner.shared.scan(providers: on)
+        var results: [String: ProviderSnapshot] = [:]
 
         async let codex: ProviderSnapshot? = !on.contains(.codex) ? nil
             : CodexProvider.fetch(config: s.config(.codex), manualSecret: s.manualSecret(.codex), localLimits: scan.codexLimits)
@@ -213,7 +235,8 @@ final class UsageStore: ObservableObject {
         }
         var tokens: TokenStats?
         if entry.tokensToday > 0 || entry.tokensWeek > 0 {
-            tokens = TokenStats(today: TokenBucket(input: entry.tokensToday), week: TokenBucket(input: entry.tokensWeek))
+            tokens = TokenStats(today: TokenPeriodUsage(tokens: TokenBucket(input: entry.tokensToday)),
+                                week: TokenPeriodUsage(tokens: TokenBucket(input: entry.tokensWeek)))
         }
         return ProviderSnapshot(id: entry.id.uuidString, name: entry.name,
                                 symbol: String(entry.symbol.prefix(8)), kind: nil,
@@ -233,23 +256,30 @@ final class UsageStore: ObservableObject {
         func w(_ label: String, _ used: Double, _ resetIn: TimeInterval, _ seconds: Int) -> UsageWindow {
             UsageWindow(label: label, usedPercent: used, resetsAt: now.addingTimeInterval(resetIn), windowSeconds: seconds)
         }
+        func sampleUsage(input: Int, output: Int, model: String) -> TokenPeriodUsage {
+            let bucket = TokenBucket(input: input, output: output)
+            return TokenPeriodUsage(tokens: bucket, byModel: [model: bucket])
+        }
         if RegionPolicy.macManualOnly {
             let list = ["A", "B", "C"].enumerated().map { index, label in
                 ProviderSnapshot(id: "sample-" + label, name: String(localized: "额度") + " " + label,
                                  symbol: label, kind: nil, source: String(localized: "演示模式"),
                                  windows: [w(String(localized: "5 小时"), Double(18 + index * 15), 3780, 18_000),
                                            w(String(localized: "每周"), Double(46 + index * 12), 195_000, 604_800)],
-                                 tokens: TokenStats(today: TokenBucket(input: 5400), week: TokenBucket(input: 41200)))
+                                 tokens: TokenStats(fiveHour: sampleUsage(input: 1200, output: 350, model: label),
+                                                    today: sampleUsage(input: 5400, output: 1100, model: label),
+                                                    week: sampleUsage(input: 41200, output: 8700, model: label)))
             }
             return Dictionary(uniqueKeysWithValues: list.map { ($0.id, $0) })
         }
         let list = [
-            ProviderSnapshot(id: "claude", name: "Claude", symbol: "Claude", kind: .claude, plan: "Max",
+            ProviderSnapshot(id: "claude", name: "Claude", symbol: "Claude", kind: .claude, plan: "Max 5x",
                              account: "alex@example.com", source: "Claude Code",
                              windows: [w(String(localized: "5 小时"), 18, 3780, 18_000), w(String(localized: "每周"), 46, 195_000, 604_800), w(String(localized: "每周 · Opus"), 71, 195_000, 604_800)],
-                             tokens: TokenStats(fiveHour: TokenBucket(input: 1200, output: 350), today: TokenBucket(input: 5400, output: 1100),
-                                               week: TokenBucket(input: 41200, output: 8700), weekByModel: [("Opus", TokenBucket(input: 41200, output: 8700))])),
-            ProviderSnapshot(id: "codex", name: "ChatGPT / Codex", symbol: "GPT", kind: .codex, plan: "Plus",
+                             tokens: TokenStats(fiveHour: sampleUsage(input: 1200, output: 350, model: "Opus"),
+                                                today: sampleUsage(input: 5400, output: 1100, model: "Opus"),
+                                                week: sampleUsage(input: 41200, output: 8700, model: "Opus"))),
+            ProviderSnapshot(id: "codex", name: "ChatGPT / Codex", symbol: "GPT", kind: .codex, plan: CodexProvider.planName("pro"),
                              account: "alex.work@example.com", source: "Codex CLI",
                              windows: [w(String(localized: "5 小时"), 63, 9480, 18_000), w(String(localized: "每周"), 34, 414_000, 604_800)]),
             ProviderSnapshot(id: "gemini", name: "Gemini", symbol: "Gemini", kind: .gemini, plan: "Free",

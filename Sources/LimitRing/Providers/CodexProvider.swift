@@ -7,6 +7,18 @@ enum CodexProvider {
             ?? FileManager.default.home.appendingPathComponent(".codex")
     }
 
+    static var hasLocalCredentials: Bool { (try? loadAuth()) != nil }
+
+    // Personal ChatGPT Pro tier names, keyed by the plan identifier reported by Codex.
+    static func planName(_ raw: String?) -> String? {
+        switch raw?.lowercased() {
+        case "prolite": "Pro 100"
+        case "pro": "Pro 200"
+        case "promax": "Pro 500"
+        default: Format.plan(raw)
+        }
+    }
+
     static func fetch(config: ProviderConfig, manualSecret: String?, localLimits: CodexLocalLimits?) async -> ProviderSnapshot {
         var snap = ProviderSnapshot(id: ProviderKind.codex.rawValue, name: "ChatGPT / Codex", symbol: ProviderKind.codex.symbol,
                                     kind: .codex, source: "", showInMenuBar: config.showInMenuBar)
@@ -28,11 +40,13 @@ enum CodexProvider {
                 if let id = auth.idToken, let claims = JSON.jwtPayload(id) {
                     snap.account = JSON.string(claims["email"])
                     let openai = JSON.dict(claims["https://api.openai.com/auth"])
-                    snap.plan = Format.plan(JSON.string(openai?["chatgpt_plan_type"]))
+                    snap.plan = planName(JSON.string(openai?["chatgpt_plan_type"]))
                 }
             }
-            if snap.account == nil, let claims = JSON.jwtPayload(token) {
-                snap.account = JSON.string(JSON.dict(claims["https://api.openai.com/profile"])?["email"])
+            if let claims = JSON.jwtPayload(token) {
+                snap.account = snap.account ?? JSON.string(JSON.dict(claims["https://api.openai.com/profile"])?["email"])
+                let auth = JSON.dict(claims["https://api.openai.com/auth"])
+                snap.plan = snap.plan ?? planName(JSON.string(auth?["chatgpt_plan_type"]))
             }
 
             var headers = ["Authorization": "Bearer \(token)", "Accept": "application/json", "User-Agent": "LimitRing"]
@@ -44,7 +58,7 @@ enum CodexProvider {
                 // 接口失败时用本地会话日志里最近一次的额度快照兜底。
                 guard config.mode == .auto, let local = localLimits else { throw error }
                 snap.windows = local.windows()
-                snap.plan = snap.plan ?? Format.plan(local.planType)
+                snap.plan = snap.plan ?? planName(local.planType)
                 snap.source = String(localized: "本地日志 · \(local.capturedAt.formatted(date: .omitted, time: .shortened)) 的快照")
                 snap.extras.append(String(localized: "在线接口失败：\(error.localizedDescription)"))
             }
@@ -83,7 +97,7 @@ enum CodexProvider {
 
     private static func apply(_ json: Any, to snap: inout ProviderSnapshot) {
         guard let root = json as? [String: Any] else { return }
-        if let plan = JSON.string(root["plan_type"]) { snap.plan = Format.plan(plan) }
+        if let plan = JSON.string(root["plan_type"]) { snap.plan = planName(plan) }
         var all = windows(from: JSON.dict(root["rate_limit"])).sorted { ($0.windowSeconds ?? 0) < ($1.windowSeconds ?? 0) }
         for extra in (root["additional_rate_limits"] as? [[String: Any]]) ?? [] {
             let name = JSON.string(extra["limit_name"]) ?? JSON.string(extra["metered_feature"]) ?? String(localized: "附加")

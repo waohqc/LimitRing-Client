@@ -1,4 +1,5 @@
 import Foundation
+import LocalAuthentication
 import Security
 
 enum HTTP {
@@ -56,6 +57,18 @@ enum HTTP {
 }
 
 enum Keychain {
+    /// Test for the item without retrieving its secret or opening an authorization prompt.
+    static func contains(service: String) -> Bool {
+        let context = LAContext()
+        context.interactionNotAllowed = true
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecUseAuthenticationContext as String: context,
+        ]
+        return SecItemCopyMatching(query as CFDictionary, nil) == errSecSuccess
+    }
+
     static func read(service: String, account: String? = nil) -> Data? {
         var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,

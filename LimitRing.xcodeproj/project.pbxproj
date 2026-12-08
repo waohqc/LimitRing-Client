@@ -836,7 +836,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Resources/LimitRingDirect.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 10004001;
+				CURRENT_PROJECT_VERSION = 10005001;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Resources/Mac-Info.plist";
@@ -848,7 +848,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.feisifante.limitring.direct;
 				PRODUCT_NAME = LimitRing;
 				SDKROOT = macosx;
@@ -878,7 +878,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Widget/Mac.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 10004001;
+				CURRENT_PROJECT_VERSION = 10005001;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = "Widget/Mac-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -886,7 +886,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.feisifante.limitring.direct.widget;
 				PRODUCT_NAME = LimitRingDirectWidget;
 				SDKROOT = macosx;
@@ -917,7 +917,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Widget/Mac.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 10004001;
+				CURRENT_PROJECT_VERSION = 10005001;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = "Widget/Mac-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -925,7 +925,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.feisifante.limitring.direct.widget;
 				PRODUCT_NAME = LimitRingDirectWidget;
 				SDKROOT = macosx;
@@ -1056,7 +1056,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Resources/LimitRingDirect.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 10004001;
+				CURRENT_PROJECT_VERSION = 10005001;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Resources/Mac-Info.plist";
@@ -1068,7 +1068,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.feisifante.limitring.direct;
 				PRODUCT_NAME = LimitRing;
 				SDKROOT = macosx;

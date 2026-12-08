@@ -40,9 +40,13 @@ final class ReleaseUpdates: ObservableObject {
     @Published private(set) var feedback = Feedback.none
     @Published private(set) var available: DirectRelease?
     private var checking = false
+    private var dismissCurrent: Task<Void, Never>?
 
     func check(manual: Bool) async {
-        if manual { feedback = .checking }
+        if manual {
+            dismissCurrent?.cancel()
+            feedback = .checking
+        }
         guard !checking else { return }
         checking = true
         defer { checking = false }
@@ -57,6 +61,14 @@ final class ReleaseUpdates: ObservableObject {
             let release = try JSONDecoder().decode(DirectRelease.self, from: data)
             available = release.isNewer(than: version, build: build) ? release : nil
             feedback = feedback == .checking && available == nil ? .current : .none
+            if feedback == .current {
+                dismissCurrent = Task { [weak self] in
+                    do { try await Task.sleep(for: .seconds(2)) }
+                    catch { return }
+                    guard self?.feedback == .current else { return }
+                    self?.feedback = .none
+                }
+            }
         } catch {
             feedback = feedback == .checking ? .failed : .none
         }

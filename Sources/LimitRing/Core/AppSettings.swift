@@ -21,7 +21,7 @@ struct ProviderConfig: Codable, Equatable {
     /// 菜单栏显示的名称，留空用默认字母。
     var symbol = ""
 
-    init() {}
+    init(mode: SourceMode = .auto) { self.mode = mode }
 
     // 逐项解码，旧版本保存的设置缺字段时用默认值。
     init(from decoder: Decoder) throws {
@@ -140,8 +140,13 @@ struct SyncConfig: Codable, Equatable {
 
 @MainActor
 final class AppSettings: ObservableObject {
+    #if DEBUG
+    static let shared = AppSettings(inMemory: UsageStore.isDemo)
+    #else
     static let shared = AppSettings()
+    #endif
 
+    @Published private(set) var detectedProviders: Set<ProviderKind>
     @Published var providers: [ProviderKind: ProviderConfig] { didSet { save() } }
     @Published var manualEntries: [ManualEntry] { didSet { save() } }
     @Published var refreshMinutes: Int { didSet { save() } }
@@ -176,6 +181,7 @@ final class AppSettings: ObservableObject {
 
     init(inMemory: Bool = false) {
         self.inMemory = inMemory
+        detectedProviders = inMemory ? Set(ProviderKind.allCases) : []
         let data = inMemory ? nil : UserDefaults.standard.data(forKey: defaultsKey)
         let stored = data
             .flatMap { try? JSONDecoder().decode(Stored.self, from: $0) }
@@ -195,7 +201,15 @@ final class AppSettings: ObservableObject {
         if stored?.sync == nil { save() }
     }
 
-    func config(_ kind: ProviderKind) -> ProviderConfig { providers[kind] ?? ProviderConfig() }
+    func config(_ kind: ProviderKind) -> ProviderConfig {
+        providers[kind] ?? ProviderConfig(mode: detectedProviders.contains(kind) ? .auto : .off)
+    }
+
+    /// Only infer defaults for providers without a saved choice. Recheck after login or a home-folder grant.
+    func detectProviders(using isAvailable: (ProviderKind) -> Bool) {
+        let detected = Set(ProviderKind.allCases.filter { providers[$0] == nil && isAvailable($0) })
+        if detected != detectedProviders { detectedProviders = detected }
+    }
 
     func update(_ kind: ProviderKind, _ change: (inout ProviderConfig) -> Void) {
         var c = config(kind)

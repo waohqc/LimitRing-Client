@@ -14,8 +14,6 @@ struct MenuContentView: View {
         VStack(spacing: 0) {
             header
             Divider()
-            DemoButton().padding(.vertical, 6)
-            Divider()
             if !RegionPolicy.macManualOnly && !homeAccess.isGranted { accessBanner; Divider() }
             if store.snapshots.isEmpty {
                 empty
@@ -107,29 +105,52 @@ struct MenuContentView: View {
     #endif
 
     private var footer: some View {
-        HStack {
-            Button("设置…") {
+        ViewThatFits(in: .horizontal) {
+            footerActions(compactDemo: false)
+            footerActions(compactDemo: true)
+        }
+        .buttonStyle(.borderless)
+        .font(.system(size: 12))
+        .lineLimit(1)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+    }
+
+    private func footerActions(compactDemo: Bool) -> some View {
+        HStack(spacing: 4) {
+            Button("设置") {
                 openWindow(id: "settings")
                 NSApp.activate(ignoringOtherApps: true)
             }
             .keyboardShortcut(",")
-            Spacer()
+            Spacer(minLength: 4)
+            if compactDemo {
+                DemoButton().labelStyle(.iconOnly).help("演示模式")
+            } else {
+                DemoButton().labelStyle(.titleOnly)
+            }
+            Spacer(minLength: 4)
             #if !APPSTORE
             Button {
                 Task { await updates.check(manual: true) }
             } label: {
-                if updates.feedback == .checking { Text("正在检查更新…") }
-                else { Text("检查更新…") }
+                Label {
+                    Text("检查更新")
+                } icon: {
+                    if updates.feedback == .checking {
+                        ProgressView().controlSize(.mini)
+                    } else {
+                        Image(systemName: "arrow.down.circle")
+                    }
+                }
+                .labelStyle(.titleAndIcon)
             }
             .disabled(updates.feedback == .checking)
-            Spacer()
+            Spacer(minLength: 4)
             #endif
             Button("退出") { NSApp.terminate(nil) }
                 .keyboardShortcut("q")
         }
-        .buttonStyle(.borderless)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
     }
 }
 
@@ -171,7 +192,7 @@ struct ProviderCard: View {
                     .font(.caption).foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if settings.showTokens, let tokens = snapshot.tokens, !tokens.week.isEmpty {
+            if settings.showTokens, let tokens = snapshot.tokens, !tokens.isEmpty {
                 TokenSection(tokens: tokens)
             }
         }
@@ -213,26 +234,29 @@ private struct WindowRow: View {
 
 private struct TokenSection: View {
     let tokens: TokenStats
-    @State private var expanded = false
+    @State private var selection: TokenPeriod?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             Divider()
-            HStack(spacing: 0) {
-                cell(String(localized: "5 小时"), tokens.fiveHour)
-                cell(String(localized: "今日"), tokens.today)
-                cell(String(localized: "近 7 天"), tokens.week)
-                Button { expanded.toggle() } label: {
-                    Image(systemName: expanded ? "chevron.up" : "chevron.down").font(.caption)
+            HStack(spacing: 3) {
+                ForEach(TokenPeriod.allCases, id: \.self) { period in
+                    cell(period)
+                }
+                Button { selection = selection == nil ? .today : nil } label: {
+                    Image(systemName: selection == nil ? "chevron.down" : "chevron.up")
+                        .font(.caption)
+                        .frame(width: 20, height: 24)
                 }
                 .buttonStyle(.borderless)
-                .help("按模型 / 类型展开")
+                .accessibilityLabel(selection == nil ? Text("展开明细") : Text("收起明细"))
             }
-            if expanded {
-                let t = tokens.today
-                Text("今日 输入 \(Format.tokens(t.input)) · 输出 \(Format.tokens(t.output)) · 缓存读 \(Format.tokens(t.cacheRead)) · 缓存写 \(Format.tokens(t.cacheWrite))")
+            if let selection {
+                let usage = tokens[selection]
+                let t = usage.tokens
+                Text("输入 \(Format.tokens(t.input)) · 输出 \(Format.tokens(t.output)) · 缓存读 \(Format.tokens(t.cacheRead)) · 缓存写 \(Format.tokens(t.cacheWrite))")
                     .font(.caption2).foregroundStyle(.secondary)
-                ForEach(tokens.weekByModel.prefix(6), id: \.model) { item in
+                ForEach(usage.rankedModels.prefix(6), id: \.model) { item in
                     HStack {
                         Text(item.model).font(.caption2).lineLimit(1)
                         Spacer()
@@ -244,12 +268,43 @@ private struct TokenSection: View {
         }
     }
 
-    private func cell(_ title: String, _ bucket: TokenBucket) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(title).font(.caption2).foregroundStyle(.secondary)
-            Text(Format.tokens(bucket.total)).font(.system(size: 12, weight: .medium).monospacedDigit())
+    private func cell(_ period: TokenPeriod) -> some View {
+        let bucket = tokens[period].tokens
+        let selected = selection == period
+        return Button { selection = period } label: {
+            VStack(spacing: 2) {
+                Text(period.title).font(.caption2)
+                    .foregroundStyle(selected ? .primary : .secondary)
+                Text(Format.tokens(bucket.total)).font(.system(size: 12, weight: .medium).monospacedDigit())
+            }
+            .multilineTextAlignment(.center)
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity)
+            .background {
+                if selected { selectionFrame.padding(.horizontal, 6) }
+            }
+            .contentShape(Rectangle())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
         .help("输入 \(bucket.input) · 输出 \(bucket.output) · 缓存读 \(bucket.cacheRead) · 缓存写 \(bucket.cacheWrite)")
+    }
+
+    private var selectionFrame: some View {
+        let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        return ZStack {
+            if #available(macOS 26, *) {
+                Color.clear.glassEffect(.clear, in: shape)
+            } else {
+                shape.fill(.ultraThinMaterial)
+            }
+            shape.fill(.linearGradient(colors: [.white.opacity(0.16), .clear],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing))
+            shape.strokeBorder(.linearGradient(colors: [.white.opacity(0.7), .primary.opacity(0.18)],
+                                               startPoint: .top, endPoint: .bottom), lineWidth: 0.75)
+        }
+        .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
