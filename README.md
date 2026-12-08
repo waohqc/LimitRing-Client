@@ -10,15 +10,9 @@ iPhone 版暂未在中国大陆区 App Store 提供下载。
 
 ### Mac
 
-Mac 菜单栏可以用双环或进度条显示剩余额度。下图使用同一组演示数据，方便对照两种样式。
-
-| 双环与百分比 | 进度条与百分比 |
+| Mac 菜单栏额度面板 | Mac 桌面小组件 |
 | --- | --- |
-| ![双环样式显示 Claude、Codex 和 Gemini 的剩余额度](docs/screenshots/menu-rings.png) | ![相同额度切换为进度条样式](docs/screenshots/menu-bars.png) |
-
-打开「演示模式」可以查看每个服务的额度窗口、重置时间和 Token 用量。点击截图可查看原图。
-
-<a href="docs/screenshots/quota-window.png"><img src="docs/screenshots/quota-window.png" width="640" alt="LimitRing 演示窗口，展示 Claude 和 Codex 的 5 小时及每周额度"></a>
+| [![菜单栏面板展示各服务的剩余额度和重置时间](docs/screenshots/mac-menu.jpg)](docs/screenshots/mac-menu.jpg) | [![桌面小组件的单服务与多服务视图](docs/screenshots/mac-widgets.jpg)](docs/screenshots/mac-widgets.jpg) |
 
 ### iPhone
 
