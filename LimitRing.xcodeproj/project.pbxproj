@@ -27,9 +27,11 @@
 		2AEBFB91BA12121E0FC24CDA /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBBE8A3110EF482458F6D467 /* WidgetViews.swift */; };
 		2B5F82C12EF80381E3E1B0DD /* StoreProducts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8425E2CC41D33C9D676F45D5 /* StoreProducts.swift */; };
 		2BA24884E902D2E9B9B4102D /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3407516482B3F1A8CAC8E97C /* Localizable.xcstrings */; };
+		2CF859C07FFB7A4616E2A3A0 /* DirectUpdateInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE18B30E8CFE7D0B0EA57C53 /* DirectUpdateInstaller.swift */; };
 		2D034D27000E9DB780377FD0 /* HomeAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6855A82EA8A7E43BA217E860 /* HomeAccess.swift */; };
 		2DA7DA02411F58BE349C53DA /* StoreProducts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8425E2CC41D33C9D676F45D5 /* StoreProducts.swift */; };
 		3292D8D470357374208508D1 /* LimitRingWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0564E33272AD3C22D60E82D3 /* LimitRingWidget.swift */; };
+		32F845BE34D24DA86F6DC97B /* DirectUpdateInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE18B30E8CFE7D0B0EA57C53 /* DirectUpdateInstaller.swift */; };
 		3310E7464F421528EF9167AA /* WebAppleSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B789858FA53AC55822A0C3A /* WebAppleSignIn.swift */; };
 		35677D44C87C74948933D818 /* MenuBarRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E729EFDA1BDC3391572CBBB5 /* MenuBarRenderer.swift */; };
 		36AE1D6A2750362B9DAF66A1 /* SyncModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5CDFEB9FB7B1767BBCCC60C /* SyncModels.swift */; };
@@ -235,6 +237,7 @@
 		E729EFDA1BDC3391572CBBB5 /* MenuBarRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarRenderer.swift; sourceTree = "<group>"; };
 		EC1C85D3C093FB31281ECC4C /* RingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingViews.swift; sourceTree = "<group>"; };
 		EFE6B4FF985C3714949A01B9 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		FE18B30E8CFE7D0B0EA57C53 /* DirectUpdateInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectUpdateInstaller.swift; sourceTree = "<group>"; };
 		FF810B8EC1FAB082FC33ABE7 /* LimitRingMobile.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LimitRingMobile.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -251,6 +254,7 @@
 			isa = PBXGroup;
 			children = (
 				AB4BE1D7998570D2463A5A9F /* AppSettings.swift */,
+				FE18B30E8CFE7D0B0EA57C53 /* DirectUpdateInstaller.swift */,
 				6855A82EA8A7E43BA217E860 /* HomeAccess.swift */,
 				573118E21DF2402A7008AB1F /* Models.swift */,
 				16BACBF72C9D8E6FC038EED9 /* ReleaseUpdates.swift */,
@@ -686,6 +690,7 @@
 				4720EEE49465EF6C95585E49 /* ClaudeProvider.swift in Sources */,
 				B6D80789E7E324CAF3D7C255 /* CodexProvider.swift in Sources */,
 				67C92910176C72F6D296C685 /* DemoWorkspace.swift in Sources */,
+				32F845BE34D24DA86F6DC97B /* DirectUpdateInstaller.swift in Sources */,
 				86A943E858135BF303E5B3D2 /* GeminiProvider.swift in Sources */,
 				AB06B56BCABBBCF892EBAA1A /* GrokProvider.swift in Sources */,
 				EEE572B9A8C02E00C7E14441 /* HomeAccess.swift in Sources */,
@@ -721,6 +726,7 @@
 				92F83FF42FABC0D16C80A786 /* ClaudeProvider.swift in Sources */,
 				CD7C9D0E3812A57D8A0C1CA7 /* CodexProvider.swift in Sources */,
 				A6AC78BB61DA9E4B2E9BA445 /* DemoWorkspace.swift in Sources */,
+				2CF859C07FFB7A4616E2A3A0 /* DirectUpdateInstaller.swift in Sources */,
 				CD823CEDFD40A9F3190E4CFF /* GeminiProvider.swift in Sources */,
 				840FF198DE6858A85582FB3C /* GrokProvider.swift in Sources */,
 				2D034D27000E9DB780377FD0 /* HomeAccess.swift in Sources */,

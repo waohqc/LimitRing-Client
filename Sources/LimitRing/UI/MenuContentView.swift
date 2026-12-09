@@ -34,6 +34,16 @@ struct MenuContentView: View {
             footer
         }
         .frame(width: 360)
+        #if !APPSTORE
+        .accessibilityHidden(updates.available != nil)
+        .disabled(updates.available != nil)
+        .frame(minHeight: updates.available == nil ? nil : 156)
+        .overlay {
+            if let release = updates.available { updatePrompt(release) }
+        }
+        .onAppear { updates.check(manual: false) }
+        .onDisappear { updates.panelClosed() }
+        #endif
         .onAppear { store.refreshIfStale() }
     }
 
@@ -90,16 +100,41 @@ struct MenuContentView: View {
 
     #if !APPSTORE
     @ViewBuilder private var updateStatus: some View {
-        if let release = updates.available {
-            Link(destination: release.downloadURL) {
-                Label("下载新版本 \(release.version)", systemImage: "arrow.down.circle")
-            }
-            .padding(6)
+        if let error = updates.installError {
+            Text(verbatim: error).font(.caption).multilineTextAlignment(.center).padding(6)
         }
         switch updates.feedback {
         case .current: Text("已是最新版本").font(.caption).padding(4)
         case .failed: Text("暂时无法检查更新，请稍后重试。").font(.caption).padding(4)
+        case .installing: Text("正在下载并安装更新…").font(.caption).padding(4)
         default: EmptyView()
+        }
+    }
+
+    private func updatePrompt(_ release: DirectRelease) -> some View {
+        ZStack {
+            Color.black.opacity(0.13).accessibilityHidden(true)
+            VStack(spacing: 14) {
+                VStack(spacing: 6) {
+                    Text("发现新版本 \(release.version)").font(.headline)
+                    Group {
+                        if let error = updates.installError { Text(verbatim: error) }
+                        else { Text("安装完成后，LimitRing 将自动重新启动。") }
+                    }
+                    .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                }
+                HStack {
+                    Button("跳过本次更新") { updates.skip(release) }
+                    Button("立即更新") { updates.install(release) }
+                        .keyboardShortcut(.defaultAction)
+                        .buttonStyle(.borderedProminent)
+                }
+            }
+            .padding(18)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+            .shadow(color: .black.opacity(0.18), radius: 8, y: 3)
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
         }
     }
     #endif
@@ -132,7 +167,7 @@ struct MenuContentView: View {
             Spacer(minLength: 4)
             #if !APPSTORE
             Button {
-                Task { await updates.check(manual: true) }
+                updates.check(manual: true)
             } label: {
                 Label {
                     Text("检查更新")
@@ -145,7 +180,7 @@ struct MenuContentView: View {
                 }
                 .labelStyle(.titleAndIcon)
             }
-            .disabled(updates.feedback == .checking)
+            .disabled(updates.feedback == .checking || updates.feedback == .installing)
             Spacer(minLength: 4)
             #endif
             Button("退出") { NSApp.terminate(nil) }

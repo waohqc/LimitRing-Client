@@ -10,8 +10,6 @@ struct LimitRingApp: App {
         NSApplication.shared.setActivationPolicy(.accessory)
         #if APPSTORE
         Subscriptions.shared.start()
-        #else
-        Task { await ReleaseUpdates.shared.monitor() }
         #endif
     }
 
