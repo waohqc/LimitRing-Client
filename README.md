@@ -2,7 +2,7 @@
 
 LimitRing 把 AI 订阅的剩余额度放进 Mac 菜单栏。双环分别显示短周期和长周期的额度，展开可以看到各服务的重置时间。iPhone 客户端和 WidgetKit 小组件可以显示已同步的额度快照。
 
-[下载 macOS 开源版](https://github.com/waohqc/LimitRing-Client/releases/latest) · [iPhone 版 App Store](https://apps.apple.com/hk/app/limitring-ai-%E9%A1%8D%E5%BA%A6%E7%9B%A3%E6%8E%A7/id6826870139) · [官网](https://guozhiyanji.cn/limitring/) · [隐私政策](https://guozhiyanji.cn/limitring/privacy)
+[下载 macOS 开源版](https://github.com/waohqc/LimitRing-Client/releases/latest) · [iPhone 版 App Store](https://apps.apple.com/hk/app/limitring-ai-%E9%A1%8D%E5%BA%A6%E7%9B%A3%E6%8E%A7/id6826870139) · [官网](https://guozhiyanji.cn/limitring/) · [更新日志](CHANGELOG.md) · [隐私政策](https://guozhiyanji.cn/limitring/privacy)
 
 iPhone 版暂未在中国大陆区 App Store 提供下载。
 
